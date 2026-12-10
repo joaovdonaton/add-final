@@ -22,3 +22,11 @@ def get_proteins(pdb_id, sequence_regex, protein_name, min_length, max_length, h
         query["source_organism"] = "Homo sapiens"
 
     return list(proteins.find(query, {"_id": 0}))
+
+
+def get_protein_ids():
+    return sorted(proteins.distinct("_id"))
+
+
+def get_protein(protein_id):
+    return proteins.find_one({"_id": protein_id})

@@ -1,5 +1,5 @@
 import streamlit as st
-from protein_queries import get_proteins
+from protein_queries import get_protein, get_protein_ids, get_proteins
 
 st.set_page_config(layout="wide")
 
@@ -23,6 +23,45 @@ with explore:
 
     st.write(f"{len(results)} protein entities")
     st.dataframe(results, hide_index=True)
+
+
+with compare:
+    protein_ids = get_protein_ids()
+
+    if protein_ids:
+        selected = []
+        for number, column in enumerate(st.columns(2), start=1):
+            with column:
+                protein_id = st.selectbox(f"Protein {number}", protein_ids)
+                protein = get_protein(protein_id)
+                selected.append(protein)
+
+                st.subheader(protein["protein_name"])
+                st.write("PDB ID:", protein["pdb_id"])
+                st.write("Entity ID:", protein["entity_id"])
+                st.write("Organism:", ", ".join(protein["source_organism"]))
+                st.write("Experimental method:", protein["experimental_method"])
+                st.write("Sequence length:", protein["sequence_length"])
+
+                st.code(protein["sequence"], language=None, wrap_lines=True)
+
+        first, second = selected
+        difference = abs(second["sequence_length"] - first["sequence_length"])
+        st.write(f"Length difference: {difference}")
+
+        aminoacids = []
+        for amino_acid in sorted(set(first["sequence"] + second["sequence"])):
+            aminoacids.append({
+                "Amino acid": amino_acid,
+                "Protein 1": 100 * first["sequence"].count(amino_acid) / len(first["sequence"]),
+                "Protein 2": 100 * second["sequence"].count(amino_acid) / len(second["sequence"]),
+            })
+
+        st.subheader("Amino acid composition")
+        st.bar_chart(aminoacids, x="Amino acid", y=["Protein 1", "Protein 2"], y_label="Percentage (%)", stack=False)
+   
+    else:
+        st.write("No proteins available to compare.")
 
 
 with st.bottom:

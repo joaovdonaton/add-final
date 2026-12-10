@@ -1,5 +1,5 @@
 import streamlit as st
-from protein_queries import get_length_distribution, get_organism_statistics, get_protein, get_protein_ids, get_proteins
+from protein_queries import get_length_distribution, get_length_rankings, get_organism_statistics, get_protein, get_protein_ids, get_proteins
 
 st.set_page_config(layout="wide")
 
@@ -84,8 +84,31 @@ with dataset:
         "max_length": "Maximum length",
     })
 
-    if statistics:
-        st.bar_chart(statistics, x="organism", y="protein_count", x_label="Organism", y_label="Protein entities", horizontal=True, sort=False)
+    chart_statistics = []
+    for organism in statistics:
+        if organism["protein_count"] > 1:
+            chart_statistics.append(organism)
+
+    st.caption("Protein entities per organism. Only organisms with at least two protein entities are shown.")
+    if chart_statistics:
+        st.bar_chart(chart_statistics, x="organism", y="protein_count", x_label="Organism", y_label="Protein entities", horizontal=True, sort=False)
+
+    st.subheader("Protein length rankings by organism")
+    st.caption("Rank 1 is the longest protein entity within each organism in this dataset. Equal lengths share a rank, with gaps after ties. Proteins with multiple sources appear under each organism; unknown sources are excluded.")
+
+    rankings = get_length_rankings()
+    for protein in rankings:
+        protein["pdb_id"] = f"https://www.rcsb.org/structure/{protein['pdb_id']}"
+
+    st.dataframe(rankings, hide_index=True, column_order=[
+        "organism", "length_rank", "pdb_id", "sequence_length", "organism_avg_length",
+    ], column_config={
+        "organism": "Organism",
+        "length_rank": "Length rank",
+        "pdb_id": st.column_config.LinkColumn("PDB ID", display_text=r"https://www\.rcsb\.org/structure/(.*)"),
+        "sequence_length": "Length (amino acids)",
+        "organism_avg_length": "Organism average length",
+    })
 
     st.subheader("Sequence length distribution")
     st.caption("Lengths are in amino acids. Both limits are included; proteins outside the range are excluded.")

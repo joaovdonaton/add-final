@@ -56,6 +56,34 @@ def get_organism_statistics():
     ]))
 
 
+def get_length_rankings():
+    return list(proteins.aggregate([
+        {"$unwind": "$source_organism"},
+        {"$setWindowFields": {
+            "partitionBy": "$source_organism",
+            "sortBy": {"sequence_length": -1},
+            "output": {
+                "length_rank": {"$rank": {}},
+                "organism_avg_length": {
+                    "$avg": "$sequence_length",
+                    "window": {"documents": ["unbounded", "unbounded"]},
+                },
+            },
+        }},
+        {"$project": {
+            "_id": 0,
+            "organism": "$source_organism",
+            "pdb_id": 1,
+            "entity_id": 1,
+            "protein_name": 1,
+            "sequence_length": 1,
+            "length_rank": 1,
+            "organism_avg_length": {"$round": ["$organism_avg_length", 1]},
+        }},
+        {"$sort": {"organism": 1, "length_rank": 1, "pdb_id": 1, "entity_id": 1}},
+    ]))
+
+
 def get_length_distribution(min_length, max_length, bucket_count):
     span = max_length - min_length + 1
     boundaries = []

@@ -20,9 +20,13 @@ with explore:
     human_only = st.checkbox("In humans")
 
     results = get_proteins(pdb_id, sequence_regex, protein_name, min_length, max_length, human_only)
+    for protein in results:
+        protein["pdb_id"] = f"https://www.rcsb.org/structure/{protein['pdb_id']}"
 
     st.write(f"{len(results)} protein entities")
-    st.dataframe(results, hide_index=True)
+    st.dataframe(results, hide_index=True, column_config={
+        "pdb_id": st.column_config.LinkColumn("PDB ID", display_text=r"https://www\.rcsb\.org/structure/(.*)")
+    })
 
 
 with compare:
@@ -37,7 +41,7 @@ with compare:
                 selected.append(protein)
 
                 st.subheader(protein["protein_name"])
-                st.write("PDB ID:", protein["pdb_id"])
+                st.markdown(f"PDB ID: [{protein['pdb_id']}](https://www.rcsb.org/structure/{protein['pdb_id']})")
                 st.write("Entity ID:", protein["entity_id"])
                 st.write("Organism:", ", ".join(protein["source_organism"]))
                 st.write("Experimental method:", protein["experimental_method"])

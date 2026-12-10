@@ -8,7 +8,7 @@ proteins = client["protein_db"]["proteins"]
 
 st.title("ProQueries")
 
-st.image("images/hemoglobin.png", caption='3D visualization of Hemoglobin structure, in cartoon visualization', width=400)
+st.image("images/hemoglobin.png", caption='3D visualization of Hemoglobin structure, in cartoon visualization. This visualization is from Protein Data Bank', width=400)
 
 st.write('Welcome to ProQueries!')
 

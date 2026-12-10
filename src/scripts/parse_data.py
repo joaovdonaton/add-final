@@ -1,11 +1,16 @@
 import argparse
 import os
+from tqdm import tqdm
 
 from Bio.PDB.MMCIF2Dict import MMCIF2Dict
+from pymongo import MongoClient
 
 parser = argparse.ArgumentParser()
 parser.add_argument("directory")
 args = parser.parse_args()
+
+client = MongoClient("mongodb://localhost:27017/")
+proteins = client["protein_db"]["proteins"]
 
 source_fields = [
     ("_entity_src_gen.entity_id",
@@ -16,7 +21,7 @@ source_fields = [
      "_pdbx_entity_src_syn.organism_scientific"),
 ]
 
-for filename in sorted(os.listdir(args.directory)):
+for filename in tqdm(sorted(os.listdir(args.directory))):
     if not filename.endswith(".cif"):
         continue
 
@@ -50,11 +55,19 @@ for filename in sorted(os.listdir(args.directory)):
         if polymer_type.startswith("polypeptide"):
             sequence = "".join(sequence.split())
 
-            print({
+            protein = {
+                "_id": f"{pdb_id}_{entity_id}",
                 "pdb_id": pdb_id,
+                "entity_id": entity_id,
                 "protein_name": protein_names[entity_id],
                 "sequence": sequence,
                 "sequence_length": len(sequence),
                 "source_organism": organisms.get(entity_id, []),
                 "experimental_method": experimental_method,
-            })
+            }
+
+            proteins.replace_one(
+                {"_id": protein["_id"]},
+                protein,
+                upsert=True,
+            )

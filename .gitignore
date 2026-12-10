@@ -224,5 +224,5 @@ __marimo__/
 
 
 ### my stuff
-./data
+data/*
 .DS_Store

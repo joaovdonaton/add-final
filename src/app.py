@@ -1,5 +1,5 @@
 import streamlit as st
-from protein_queries import get_organism_statistics, get_protein, get_protein_ids, get_proteins
+from protein_queries import get_length_distribution, get_organism_statistics, get_protein, get_protein_ids, get_proteins
 
 st.set_page_config(layout="wide")
 
@@ -86,6 +86,23 @@ with dataset:
 
     if statistics:
         st.bar_chart(statistics, x="organism", y="protein_count", x_label="Organism", y_label="Protein entities", horizontal=True, sort=False)
+
+    st.subheader("Sequence length distribution")
+    st.caption("Lengths are in amino acids. Both limits are included; proteins outside the range are excluded.")
+
+    distribution_min = st.number_input("Minimum length", min_value=0, value=0, step=1)
+    distribution_max = st.number_input("Maximum length", min_value=distribution_min, value=max(1000, distribution_min), step=1)
+    span = distribution_max - distribution_min + 1
+    bucket_count = st.number_input("Number of buckets", min_value=1, max_value=span, value=min(5, span), step=1)
+
+    distribution = get_length_distribution(distribution_min, distribution_max, bucket_count)
+    # st.dataframe(distribution, hide_index=True, column_order=["length_range", "protein_count"], column_config={
+    #     "length_range": "Sequence length",
+    #     "protein_count": "Protein entities",
+    # })
+
+    if distribution:
+        st.bar_chart(distribution, x="length_range", y="protein_count", x_label="Sequence length (amino acids)", y_label="Protein entities", sort=False)
 
 
 with st.bottom:

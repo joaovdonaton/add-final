@@ -54,3 +54,34 @@ def get_organism_statistics():
         }},
         {"$sort": {"protein_count": -1, "organism": 1}},
     ]))
+
+
+def get_length_distribution(min_length, max_length, bucket_count):
+    span = max_length - min_length + 1
+    boundaries = []
+    for i in range(bucket_count + 1):
+        boundaries.append(min_length + i * span // bucket_count)
+
+    buckets = proteins.aggregate([
+        {"$match": {"sequence_length": {"$gte": min_length, "$lte": max_length}}},
+        {"$bucket": {
+            "groupBy": "$sequence_length",
+            "boundaries": boundaries,
+            "output": {"protein_count": {"$sum": 1}},
+        }},
+    ])
+
+    counts = {}
+    for bucket in buckets:
+        counts[bucket["_id"]] = bucket["protein_count"]
+
+    distribution = []
+    for i in range(bucket_count):
+        lower = boundaries[i]
+        upper = boundaries[i + 1] - 1
+        distribution.append({
+            "length_range": f"{lower}–{upper}",
+            "protein_count": counts.get(lower, 0),
+        })
+
+    return distribution

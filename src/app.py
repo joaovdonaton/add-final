@@ -94,7 +94,7 @@ with dataset:
         st.bar_chart(chart_statistics, x="organism", y="protein_count", x_label="Organism", y_label="Protein entities", horizontal=True, sort=False)
 
     st.subheader("Protein length rankings by organism")
-    st.caption("Rank 1 is the longest protein entity within each organism in this dataset. Equal lengths share a rank, with gaps after ties. Proteins with multiple sources appear under each organism; unknown sources are excluded.")
+    st.caption("Rank 1 is the longest protein entity within each organism in this dataset. Equal lengths have sam erank.")
 
     rankings = get_length_rankings()
     for protein in rankings:

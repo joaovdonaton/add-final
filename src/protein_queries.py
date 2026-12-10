@@ -30,3 +30,27 @@ def get_protein_ids():
 
 def get_protein(protein_id):
     return proteins.find_one({"_id": protein_id})
+
+
+def get_organism_statistics():
+    return list(proteins.aggregate([
+        {"$unwind": "$source_organism"},
+        {"$group": {
+            "_id": "$source_organism",
+            "protein_count": {"$sum": 1},
+            "pdb_ids": {"$addToSet": "$pdb_id"},
+            "avg_length": {"$avg": "$sequence_length"},
+            "min_length": {"$min": "$sequence_length"},
+            "max_length": {"$max": "$sequence_length"},
+        }},
+        {"$project": {
+            "_id": 0,
+            "organism": "$_id",
+            "protein_count": 1,
+            "pdb_entries": {"$size": "$pdb_ids"},
+            "avg_length": {"$round": ["$avg_length", 1]},
+            "min_length": 1,
+            "max_length": 1,
+        }},
+        {"$sort": {"protein_count": -1, "organism": 1}},
+    ]))

@@ -1,5 +1,5 @@
 import streamlit as st
-from protein_queries import get_protein, get_protein_ids, get_proteins
+from protein_queries import get_organism_statistics, get_protein, get_protein_ids, get_proteins
 
 st.set_page_config(layout="wide")
 
@@ -66,6 +66,26 @@ with compare:
    
     else:
         st.write("No proteins available to compare.")
+
+
+with dataset:
+    st.subheader("Organism statistics")
+    st.caption('This aggregates protein sequence statistics (mostly around sequence lengths) by organism. The table just shows the computed stats, and the histogram below is # of proteins per organism in the PDB subset imported.')
+
+    statistics = get_organism_statistics()
+    st.dataframe(statistics, hide_index=True, column_order=[
+        "organism", "protein_count", "pdb_entries", "avg_length", "min_length", "max_length",
+    ], column_config={
+        "organism": "Organism",
+        "protein_count": "Protein entities",
+        "pdb_entries": "Distinct PDB entries",
+        "avg_length": "Average length",
+        "min_length": "Minimum length",
+        "max_length": "Maximum length",
+    })
+
+    if statistics:
+        st.bar_chart(statistics, x="organism", y="protein_count", x_label="Organism", y_label="Protein entities", horizontal=True, sort=False)
 
 
 with st.bottom:

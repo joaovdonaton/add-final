@@ -22,7 +22,12 @@ brew install mongodb-community@8.0
 brew services start mongodb-community@8.0
 ```
 
+For the database setup, you can either run `scripts/download_data.py` to download the full dataset CFI files, andd then `scripts/parse_data.py` to insert them into the MongoDB database.
 
-##### Setup database
-- Download .cif files for proteins and store them in `/data`
-- Run `src\scripts\parse_data.py` to parse and extract data from `/data` and automatically insert into the local MongoDB installation
+**ALTERNATIVELY:** you can just import the data from the `protein_db.archive.gz` using MongoDB, by running `mongorestore --archive=protein_db.archive.gz --gzip`
+
+#### Running it
+
+I have a script for running the streamlit app:
+
+```./scripts/run_app.sh```

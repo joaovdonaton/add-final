@@ -22,6 +22,10 @@ brew install mongodb-community@8.0
 brew services start mongodb-community@8.0
 ```
 
+##### Data setup
+
+Create `data/` directory for the .CIF files.
+
 For the database setup, you can either run `scripts/download_data.py` to download the full dataset CFI files, andd then `scripts/parse_data.py` to insert them into the MongoDB database.
 
 **ALTERNATIVELY:** you can just import the data from the `protein_db.archive.gz` using MongoDB, by running `mongorestore --archive=protein_db.archive.gz --gzip`
